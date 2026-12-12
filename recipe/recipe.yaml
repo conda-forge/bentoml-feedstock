@@ -1,31 +1,38 @@
-{% set name = "bentoml" %}
-{% set version = "1.4.40" %}
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: bentoml
+  version: "1.4.40"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/bentoml-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/b/bentoml/bentoml-${{ version }}.tar.gz
   sha256: e46c06da1577b669d178541873b5938ac772e3882339b942e138a0c8fb245abc
 
 build:
-  entry_points:
-    - bentoml = bentoml_cli.cli:cli
+  number: 1
   noarch: python
   script:
-    - sed -i '/"uv/d' ./pyproject.toml && {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation  # [linux]
-    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation  # [win or osx]
-  number: 0
+    - if: linux
+      then: sed -i '/"uv/d' ./pyproject.toml && ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    - if: win or osx
+      then: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - bentoml = bentoml_cli.cli:cli
 
 requirements:
   host:
-    - python {{ python_min }}
+    - python ${{ python_min }}.*
     - hatchling
     - hatch-vcs >=0.3.0
     - pip
   run:
-    - python >={{ python_min }}
+    - python >=${{ python_min }}
     - jinja2 >=3.0.1
     - pyyaml >=5.0
     - aiohttp
@@ -70,20 +77,25 @@ requirements:
     - rich-toolkit >=0.15.1
     - aiohttp-asgi-connector >=1.1.2
 
-test:
-  imports:
-    - bentoml
-  commands:
-    # pip check fails because uv is part of base env, remove uv from pyproject.toml and enable pip check for linux only
-    - pip check  # [linux]
-    - bentoml --help
-  requires:
-    - pip
-    - python {{ python_min }}
+tests:
+  - python:
+      imports:
+        - bentoml
+      pip_check: false
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pip
+        - python ${{ python_min }}.*
+    script:
+      - if: linux
+        then: pip check
+      - bentoml --help
 
 about:
-  home: https://github.com/bentoml/BentoML
-  summary: 'Bentoml: The Unified Model Serving Framework'
+  summary: "Bentoml: The Unified Model Serving Framework"
   license: Apache-2.0
   license_file: LICENSE
   description: |
@@ -91,8 +103,9 @@ about:
 
     PyPI: [https://pypi.org/project/bentoml/](https://pypi.org/project/bentoml/)
 
-  doc_url: https://docs.bentoml.org/en/latest/
-  dev_url: https://github.com/bentoml/BentoML
+  homepage: https://github.com/bentoml/BentoML
+  repository: https://github.com/bentoml/BentoML
+  documentation: https://docs.bentoml.org/en/latest/
 
 extra:
   recipe-maintainers:

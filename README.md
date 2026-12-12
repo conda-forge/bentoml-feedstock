@@ -17,7 +17,6 @@ BentoML simplifies ML model deployment and serves your models at production scal
 
 PyPI: [https://pypi.org/project/bentoml/](https://pypi.org/project/bentoml/)
 
-
 Current build status
 ====================
 
